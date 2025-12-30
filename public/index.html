@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUBG-Style Voice Chat</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        
+        .map {
+            background: #2a2a2a;
+            border: 2px solid #00ff00;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .player {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .player.self {
+            background: #00ff00;
+            border-color: #00ff00;
+            color: #000;
+        }
+        
+        .player.squad {
+            background: #0080ff;
+            border-color: #0080ff;
+            color: #fff;
+        }
+        
+        .player.enemy {
+            background: #ff4444;
+            border-color: #ff4444;
+            color: #fff;
+        }
+        
+        .player.talking {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+        
+        .controls {
+            background: #2a2a2a;
+            border: 2px solid #00ff00;
+            padding: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ff00;
+        }
+        
+        .control-group input, .control-group select, .control-group button {
+            width: 100%;
+            padding: 8px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-family: inherit;
+        }
+        
+        .control-group button {
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
+        
+        .control-group button:hover {
+            background: #00ff00;
+            color: #1a1a1a;
+        }
+        
+        .status {
+            background: #333;
+            padding: 10px;
+            margin-top: 10px;
+            border-left: 4px solid #00ff00;
+        }
+        
+        .voice-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .voice-indicator.active {
+            background: #00ff00;
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        .voice-indicator.inactive {
+            background: #666;
+        }
+        
+        .push-to-talk {
+            background: #ff4444 !important;
+            color: white !important;
+        }
+        
+        .push-to-talk.active {
+            background: #00ff00 !important;
+            color: #000 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 PUBG-Style Voice Chat</h1>
+            <p>Real-time positional voice with SFU architecture</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="map" id="gameMap">
+                <div style="position: absolute; top: 10px; left: 10px; color: #666;">
+                    Click to move • V = Push to Talk
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label>Player ID:</label>
+                    <input type="text" id="playerId" placeholder="Enter your name">
+                </div>
+                
+                <div class="control-group">
+                    <label>Squad ID:</label>
+                    <input type="text" id="squadId" placeholder="Squad name (optional)">
+                </div>
+                
+                <button onclick="joinGame()">Join Game</button>
+                
+                <div class="control-group">
+                    <label>Voice Channel:</label>
+                    <select id="voiceChannel" onchange="changeChannel()">
+                        <option value="team">Team Chat</option>
+                        <option value="proximity">Proximity Chat</option>
+                        <option value="spectator">Spectator</option>
+                        <option value="muted">Muted</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <button id="pushToTalk" class="push-to-talk">
+                        <span class="voice-indicator inactive"></span>
+                        Push to Talk (V)
+                    </button>
+                </div>
+                
+                <div class="control-group">
+                    <button onclick="toggleAlive()">Toggle Alive/Dead</button>
+                </div>
+                
+                <div class="status" id="status">
+                    Status: Not connected
+                </div>
+                
+                <div class="status">
+                    <h4>Squad Members:</h4>
+                    <div id="squadMembers">None</div>
+                </div>
+                
+                <div class="status">
+                    <h4>Voice Activity:</h4>
+                    <div id="voiceActivity">Listening...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="config.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
